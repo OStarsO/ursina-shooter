@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>星射击 · 主界面</title>
+  <link rel="stylesheet" href="./css/menu.css">
+  <link rel="stylesheet" href="./css/fx.css">
+  <link rel="stylesheet" href="./css/training.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js",
+        "three/addons/": "./lib/addons/"
+      }
+    }
+  </script>
+</head>
+<body class="v-a">
+  <canvas id="bg-live" aria-hidden="true"></canvas>
+  <div class="fx fx-vignette"></div>
+  <div class="fx fx-grain"></div>
+  <div class="fx fx-scanline"></div>
+  <div class="fx fx-grid"></div>
+  <div class="ghost-title" aria-hidden="true">星射击</div>
+
+  <header class="topbar">
+    <div class="logo">
+      <span class="cn"><span class="mark">★</span>星射击</span>
+      <span class="en-sub">Star Shooting</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="nickname" id="nickname" title="点击改名">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="name" id="nickname-name">玩家</span>
+    </div>
+    <span class="version">WEB v0.1</span>
+  </header>
+
+  <nav class="rail" id="rail">
+    <button class="rail-btn active" data-view="home">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14.5 8h-2v6h-3.2v-4H6.7v4H3.5V8h-2L8 1.5z"/></svg>
+      <span class="lb">主页<i>HOME</i></span>
+    </button>
+    <button class="rail-btn" data-view="armory">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 2.2a4.8 4.8 0 1 1 0 9.6 4.8 4.8 0 0 1 0-9.6zM7.2 0h1.6v3.4H7.2V0zm0 12.6h1.6V16H7.2v-3.4zM0 7.2h3.4v1.6H0V7.2zm12.6 0H16v1.6h-3.4V7.2z"/></svg>
+      <span class="lb">武器库<i>ARMORY</i></span>
+    </button>
+    <button class="rail-btn" data-view="scores">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 15V9h3v6H2zm4.5 0V4h3v11h-3zM11 15V6.5h3V15h-3z"/></svg>
+      <span class="lb">战绩<i>SCORES</i></span>
+    </button>
+    <button class="rail-btn" data-view="settings">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 5.2A2.8 2.8 0 1 1 8 10.8 2.8 2.8 0 0 1 8 5.2zM6.9 0h2.2l.4 2.1c.5.2 1 .4 1.4.8l2-.7 1.1 1.9-1.6 1.4a5.6 5.6 0 0 1 0 1.6l1.6 1.4-1.1 1.9-2-.7c-.4.4-.9.6-1.4.8L9.1 16H6.9l-.4-2.1a5.4 5.4 0 0 1-1.4-.8l-2 .7-1.1-1.9 1.6-1.4a5.6 5.6 0 0 1 0-1.6L2 7.5l1.1-1.9 2 .7c.4-.4.9-.6 1.4-.8L6.9 0z"/></svg>
+      <span class="lb">设置<i>SETTINGS</i></span>
+    </button>
+    <div class="rail-foot">STAR<br>SHOOTING</div>
+  </nav>
+
+  <main class="views" id="views">
+
+    <!-- ==================== 主页 ==================== -->
+    <section class="view active" data-view="home">
+      <div class="board">
+        <section class="panel accent-top brackets hero" id="hero">
+          <div class="hero-tag">本地单机 · 即刻可玩</div>
+          <div class="en-sub">Training Ground · 4 Zones</div>
+          <h1 class="hero-title">训练场</h1>
+          <p class="hero-desc">四区整合实景训练基地：罗盘广场串联实弹靶场、激光对战馆、山城广场与机甲机库。
+            10 / 25 / 50 m 钢靶、五件武器实弹手感，后坐力与散布沿用桌面版数值。</p>
+          <div class="hero-facts">
+            <span class="fact"><b>4</b>训练区</span>
+            <span class="fact"><b>12</b>距离钢靶</span>
+            <span class="fact"><b>5</b>件武器</span>
+          </div>
+          <div class="hero-cta">
+            <button class="btn primary big" id="btn-training">进入训练场</button>
+            <button class="btn big alt" id="btn-battle">对战图 · 前哨遭遇战</button>
+          </div>
+          <div class="mode-chips">
+            <button class="chip locked" data-mode="duel" data-fly="red">单挑 · 联机建设中</button>
+            <button class="chip locked" data-mode="team" data-fly="blue">团队 · 联机建设中</button>
+          </div>
+          <div class="radar" aria-hidden="true"><div class="sweep"></div><span class="blip b1"></span><span class="blip b2"></span></div>
+        </section>
+
+        <aside class="col-right">
+          <section class="panel profile-card">
+            <div class="card-head"><span class="cn">成长档案</span><span class="en-sub">Profile</span></div>
+            <div class="profile-level">
+              <span class="lv-num js-level">1</span>
+              <div class="lv-meta">
+                <span class="lv-label">等级 LEVEL</span>
+                <div class="xp-bar"><div class="xp-fill js-xp-fill"></div></div>
+                <span class="xp-text js-xp-text">XP 0</span>
+              </div>
+            </div>
+            <div class="profile-stats">
+              <span><b class="js-matches">0</b>场次</span>
+              <span><b class="js-winrate">0%</b>胜率</span>
+              <span><b class="js-kd">0.0</b>K/D</span>
+            </div>
+            <div class="card-note">完成对局后自动记录，规则与桌面版一致</div>
+          </section>
+
+          <section class="panel scores-card">
+            <div class="card-head"><span class="cn">最近战绩</span><span class="en-sub">Recent</span></div>
+            <div class="scores-empty" id="scores-empty">暂无对局记录<br><small>训练场开放后自动写入</small></div>
+            <ul class="scores-list js-scores-mini"></ul>
+          </section>
+
+          <section class="panel notices-card">
+            <div class="card-head"><span class="cn">更新日志</span><span class="en-sub">Changelog</span></div>
+            <ul class="notices-list" id="notices-list"></ul>
+          </section>
+        </aside>
+
+        <section class="panel accent-top brackets home-armory">
+          <div class="ha-info">
+            <div class="card-head">
+              <span class="cn js-gun-name">AK-47</span>
+              <span class="en-sub js-gun-cn">突击步枪</span>
+            </div>
+            <div class="ha-slots">
+              <div class="aslot" data-slot="primary">
+                <span class="aslot-name">主武器</span>
+                <button class="cycle" data-dir="-1">‹</button>
+                <span class="aslot-val js-slot-val">—</span>
+                <button class="cycle" data-dir="1">›</button>
+              </div>
+              <div class="aslot" data-slot="side">
+                <span class="aslot-name">副武器</span>
+                <button class="cycle" data-dir="-1">‹</button>
+                <span class="aslot-val js-slot-val">—</span>
+                <button class="cycle" data-dir="1">›</button>
+              </div>
+              <div class="aslot" data-slot="melee">
+                <span class="aslot-name">近战</span>
+                <span class="aslot-val js-slot-val">—</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn" data-goto="armory">进入武器库 · 3D 实模 ›</button>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== 武器库（3D 展台在左，面板在右） ==================== -->
+    <section class="view" data-view="armory">
+      <div class="page page-armory">
+        <div class="stage-gap" aria-hidden="true"></div>
+        <div class="armory-side">
+          <div class="panel accent-top brackets armory-detail anim">
+            <div class="card-head">
+              <span class="cn js-gun-name">AK-47</span>
+              <span class="en-sub js-gun-cn">突击步枪</span>
+            </div>
+            <div class="stat-rows">
+              <div class="stat-row"><span class="stat-name">伤害</span><div class="stat-bar"><div class="fill js-stat" data-stat="damage"></div></div><span class="stat-val" data-val="damage"></span></div>
+              <div class="stat-row"><span class="stat-name">射速</span><div class="stat-bar"><div class="fill js-stat" data-stat="rpm"></div></div><span class="stat-val" data-val="rpm"></span></div>
+              <div class="stat-row"><span class="stat-name">弹匣</span><div class="stat-bar"><div class="fill js-stat" data-stat="mag"></div></div><span class="stat-val" data-val="mag"></span></div>
+              <div class="stat-row"><span class="stat-name">后坐</span><div class="stat-bar"><div class="fill js-stat" data-stat="kick"></div></div><span class="stat-val" data-val="kick"></span></div>
+              <div class="stat-row"><span class="stat-name">散布</span><div class="stat-bar"><div class="fill js-stat" data-stat="spread"></div></div><span class="stat-val" data-val="spread"></span></div>
+            </div>
+            <div class="armory-slots">
+              <div class="aslot" data-slot="primary">
+                <span class="aslot-name">主武器</span>
+                <button class="cycle" data-dir="-1">‹</button>
+                <span class="aslot-val js-slot-val">—</span>
+                <button class="cycle" data-dir="1">›</button>
+              </div>
+              <div class="aslot" data-slot="side">
+                <span class="aslot-name">副武器</span>
+                <button class="cycle" data-dir="-1">‹</button>
+                <span class="aslot-val js-slot-val">—</span>
+                <button class="cycle" data-dir="1">›</button>
+              </div>
+              <div class="aslot" data-slot="melee">
+                <span class="aslot-name">近战</span>
+                <span class="aslot-val js-slot-val">—</span>
+              </div>
+            </div>
+            <div class="armory-hint" id="armory-hint">左键 3D 展台上的武器 · 点击场景或卡片切换 · 全部无内购，部分武器随等级解锁</div>
+          </div>
+          <div class="weapon-grid anim" id="weapon-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 战绩（面板在左，3D 记录碑在右） ==================== -->
+    <section class="view" data-view="scores">
+      <div class="page page-scores">
+        <div class="scores-side">
+          <section class="panel accent-top brackets score-hero anim">
+            <div class="en-sub">Career · 成长与战绩</div>
+            <div class="sh-row">
+              <div class="sh-level">
+                <span class="lv-num big js-level">1</span>
+                <span class="sh-level-label">等级<br>LEVEL</span>
+              </div>
+              <div class="sh-xp">
+                <div class="xp-bar big"><div class="xp-fill js-xp-fill"></div></div>
+                <span class="xp-text js-xp-text">XP 0</span>
+                <span class="sh-note">升级曲线与桌面版 growth.py 完全一致（12 级）</span>
+              </div>
+            </div>
+            <div class="profile-stats big4">
+              <span><b class="js-matches">0</b>场次</span>
+              <span><b class="js-winrate">0%</b>胜率</span>
+              <span><b class="js-kd">0.0</b>K/D</span>
+              <span><b id="s-xp">0</b>总经验</span>
+            </div>
+          </section>
+          <section class="panel score-table anim">
+            <div class="card-head"><span class="cn">对局记录</span><span class="en-sub">Match History</span></div>
+            <div class="scores-empty" id="scores-empty2">暂无对局记录<br><small>对局引擎接入后：每场结束自动写入 K/D/A、比分与获得经验</small></div>
+            <ul class="scores-list big js-scores-full"></ul>
+          </section>
+        </div>
+        <div class="stage-gap" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 设置 ==================== -->
+    <section class="view" data-view="settings">
+      <div class="page page-settings">
+        <section class="panel accent-top brackets settings-page anim">
+          <div class="page-head">
+            <span class="cn">设置</span>
+            <span class="en-sub">Settings</span>
+            <span class="page-head-note">改动立即生效并本地保存（灵敏度 / 音量 / 准星 / 渲染倍率都会作用到对局）</span>
+          </div>
+
+          <div class="set-grid">
+            <div class="set-col">
+              <div class="group">
+                <div class="group-title">手感</div>
+                <div class="srow">
+                  <span class="label">灵敏度</span>
+                  <input type="range" id="set-sensitivity" min="5" max="200" step="5">
+                  <span class="val" id="val-sensitivity"></span>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-title">音量</div>
+                <div class="srow">
+                  <span class="label">主音量</span>
+                  <input type="range" id="set-volume" min="0" max="100" step="5">
+                  <span class="val" id="val-volume"></span>
+                </div>
+                <div class="srow">
+                  <span class="label">音效</span>
+                  <input type="range" id="set-volume_sfx" min="0" max="100" step="5">
+                  <span class="val" id="val-volume_sfx"></span>
+                </div>
+                <div class="srow">
+                  <span class="label">界面</span>
+                  <input type="range" id="set-volume_ui" min="0" max="100" step="5">
+                  <span class="val" id="val-volume_ui"></span>
+                </div>
+              </div>
+            </div>
+            <div class="set-col">
+              <div class="group">
+                <div class="group-title">画面</div>
+                <div class="srow">
+                  <span class="label">准星样式</span>
+                  <div class="cross-preview"><div class="ch" id="cross-preview"><div class="h"></div><div class="v"></div></div></div>
+                  <div class="stepper">
+                    <button id="cross-prev" aria-label="上一个">‹</button>
+                    <span class="val" id="val-crosshair" style="min-width:44px;"></span>
+                    <button id="cross-next" aria-label="下一个">›</button>
+                  </div>
+                </div>
+                <div class="srow">
+                  <span class="label">画质档位</span>
+                  <div class="stepper">
+                    <button id="quality-prev" aria-label="降低画质">‹</button>
+                    <span class="val" id="val-quality" style="min-width:44px;text-align:center;"></span>
+                    <button id="quality-next" aria-label="提高画质">›</button>
+                  </div>
+                </div>
+              </div>
+              <div class="group">
+                <div class="group-title">操作</div>
+                <div class="srow">
+                  <span class="label">快捷键</span>
+                  <span class="kbd-hints"><span class="keycap">S</span>设置 <span class="keycap">V</span>风格 <span class="keycap">ESC</span>主页</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="foot">
+            <button class="btn" id="reset-settings">恢复默认</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast panel" id="toast"></div>
+
+  <svg class="anchor-layer" id="anchor-layer" aria-hidden="true">
+    <polygon id="anchor-beam" points=""/>
+    <path id="anchor-rays" d=""/>
+    <path id="anchor-path" d="M0 0"/>
+    <circle id="anchor-ring" r="15"/>
+    <circle id="anchor-dot" r="4"/>
+  </svg>
+  <div class="ticker" aria-hidden="true"><div class="ticker-inner">
+    <span>星射击 STAR SHOOTING<em>//</em>训练场本地可玩<em>//</em>武器库实模展示<em>//</em>单挑与团队竞技等待联机层接入<em>//</em>按 S 打开设置<em>//</em>按 V 切换界面风格<em>//</em></span>
+    <span>星射击 STAR SHOOTING<em>//</em>训练场本地可玩<em>//</em>武器库实模展示<em>//</em>单挑与团队竞技等待联机层接入<em>//</em>按 S 打开设置<em>//</em>按 V 切换界面风格<em>//</em></span>
+  </div></div>
+
+  <div class="hints">
+    <span><span class="keycap">S</span>设置 <span class="keycap">V</span>风格</span>
+    <span id="fps">FPS --</span>
+    <span id="boot-status"></span>
+    <span id="coords" aria-hidden="true">AZ 000.0° · 52M · 25M</span>
+    <span class="spacer"></span>
+    <span class="right">
+      <button class="panel variant-switch" id="variant-switch" title="切换界面风格">
+        <span id="variant-label">风格 · 战场氛围</span>
+        <span class="keycap">V</span>
+      </button>
+      <span>UI v0.1 · 星射击 WEB</span>
+    </span>
+  </div>
+
+  <!-- ==================== 训练场（第一人称实弹训练） ==================== -->
+  <div id="training" class="training" hidden>
+    <canvas id="tr-canvas" tabindex="-1"></canvas>
+    <div class="tr-vignette" aria-hidden="true"></div>
+
+    <div class="tr-hud" id="tr-hud">
+      <div class="tr-zone"><span class="tag">区域</span><b id="tr-zone-name">集结广场</b><i id="tr-zone-en">CONCOURSE</i><span class="tr-wave" id="tr-wave" hidden></span><span class="tr-mult" id="tr-mult" hidden></span><span class="tr-drill-timer" id="tr-drill" hidden></span></div>
+
+      <div class="tr-stats">
+        <div class="tr-score"><span class="lbl">SCORE</span><b id="tr-score">0</b><span class="best">最佳 <em id="tr-best">0</em></span></div>
+        <div class="tr-stat"><span>击倒</span><b id="tr-knocked">0</b></div>
+        <div class="tr-stat"><span>连击</span><b id="tr-streak">×0</b></div>
+        <div class="tr-stat"><span>命中率</span><b id="tr-acc">0%</b></div>
+      </div>
+
+      <div class="tr-hp" id="tr-hp" hidden>
+        <span class="lbl">HP</span>
+        <div class="bar"><i id="tr-hp-fill"></i></div>
+        <b id="tr-hp-num">100</b>
+      </div>
+      <div class="tr-lowhp" id="tr-lowhp" aria-hidden="true"></div>
+      <div class="tr-dmg" id="tr-dmg" aria-hidden="true"></div>
+      <div class="tr-dmgdir" id="tr-dmgdir" aria-hidden="true"><i></i></div>
+
+      <div class="tr-cross" id="tr-cross" aria-hidden="true"><i class="c t"></i><i class="c r"></i><i class="c b"></i><i class="c l"></i><i class="dot"></i></div>
+      <div class="tr-hitmarker" id="tr-hitmarker" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="tr-popups" id="tr-popups" aria-hidden="true"></div>
+
+      <div class="tr-weapon" id="tr-weapon">
+        <div class="wn"><b id="tr-weapon-name">AK-47</b><i id="tr-weapon-cn">突击步枪 · PRIMARY</i></div>
+        <div class="ammo"><b id="tr-ammo-mag">30</b><span>/</span><em id="tr-ammo-max">∞</em></div>
+        <div class="hint" id="tr-weapon-hint">全自动 · 30 发 · R 换弹</div>
+        <div class="tr-reloadbar"><i id="tr-reload-fill"></i></div>
+      </div>
+
+      <div class="tr-keys">
+        <span><kbd>左键</kbd>射击</span><span><kbd>右键</kbd>开镜</span><span><kbd>R</kbd>换弹</span><span><kbd>F</kbd>检视</span>
+        <span><kbd>Q</kbd><kbd>E</kbd>切枪</span><span><kbd>1</kbd>–<kbd>5</kbd>选枪</span><span><kbd>Shift</kbd>疾跑</span>
+        <span><kbd>空格</kbd>跳跃</span><span><kbd>C</kbd>下蹲</span><span><kbd>Esc</kbd>暂停</span>
+      </div>
+
+      <div class="tr-notice" id="tr-notice"></div>
+    </div>
+
+    <div class="tr-scope" id="tr-scope" aria-hidden="true">
+      <div class="scope-dim"></div><i class="ring"></i><i class="sx"></i><i class="sy"></i>
+    </div>
+
+    <div class="tr-overlay tr-loading" id="tr-loading">
+      <div class="card">
+        <div class="tag">STAR SHOOTING · TRAINING GROUND</div>
+        <h2>训练场 · 载入中</h2>
+        <div class="bar"><i id="tr-load-fill"></i></div>
+        <div class="pct" id="tr-load-pct">0%</div>
+        <p class="tip" id="tr-load-tip">正在载入四区整合地图…</p>
+      </div>
+    </div>
+
+    <div class="tr-overlay tr-start" id="tr-start" hidden>
+      <div class="card">
+        <div class="tag">TRAINING GROUND · 01 靶场 / 03 对战馆 / 05 山城 / 11 机库</div>
+        <h2 id="tr-start-title">实弹训练</h2>
+        <p class="lead" id="tr-start-lead">以罗盘广场为枢纽：<b>东</b>进实弹靶场（10 / 25 / 50 m 钢靶），<b>北</b>入激光对战馆，<b>西</b>进机甲机库，<b>南</b>穿山城广场。钢靶与山城广场的人形靶都能打：越远分越高，靶心 / 爆头按倍率加分，连续命中还有连击加成。</p>
+        <div class="tr-drills" id="tr-drills" hidden></div>
+        <div class="keys-grid">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>移动</span>
+          <span><kbd>鼠标</kbd>视角</span>
+          <span><kbd>左键</kbd>射击</span>
+          <span><kbd>右键</kbd>开镜</span>
+          <span><kbd>R</kbd>换弹</span>
+          <span><kbd>F</kbd>检视武器</span>
+          <span><kbd>Q</kbd><kbd>E</kbd>/<kbd>1</kbd>–<kbd>5</kbd>切枪</span>
+          <span><kbd>Shift</kbd>疾跑</span>
+          <span><kbd>空格</kbd>跳跃</span>
+          <span><kbd>C</kbd>下蹲</span>
+          <span><kbd>Esc</kbd>暂停</span>
+          <span><kbd>滚轮</kbd>循环切换</span>
+          <span><kbd>Enter</kbd>开始</span>
+        </div>
+        <div class="btns">
+          <button class="primary" id="tr-start-btn" type="button">点击开始训练</button>
+          <button id="tr-exit-btn" type="button">返回主界面</button>
+        </div>
+        <p class="mini">开始后鼠标会被锁定用于视角控制，按 ESC 暂停并解锁。建议全屏并佩戴耳机。</p>
+      </div>
+    </div>
+
+    <div class="tr-overlay tr-pause" id="tr-pause" hidden>
+      <div class="card">
+        <div class="tag">PAUSED</div>
+        <h2>训练暂停</h2>
+        <div class="pause-stats" id="tr-pause-stats"></div>
+        <div class="btns">
+          <button class="primary" id="tr-resume-btn" type="button">继续训练</button>
+          <button id="tr-reset-btn" type="button">重置成绩并回出生点</button>
+          <button id="tr-quit-btn" type="button">返回主界面</button>
+        </div>
+        <p class="mini">也可以按 Enter 继续。</p>
+      </div>
+    </div>
+
+    <div class="tr-overlay tr-result" id="tr-result" hidden>
+      <div class="card">
+        <div class="tag" id="tr-res-tag">MISSION RESULT</div>
+        <h2 id="tr-res-title">哨站肃清</h2>
+        <p class="lead" id="tr-res-sub"></p>
+        <div class="pause-stats res-stats" id="tr-res-stats"></div>
+        <div class="btns">
+          <button class="primary" id="tr-again-btn" type="button">再来一局</button>
+          <button id="tr-result-exit" type="button">返回主界面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 触屏控件（仅触屏设备或 ?touch=1 时显示） -->
+    <div class="tr-touch" id="tr-touch" hidden>
+      <div class="t-look" id="t-look" aria-hidden="true"></div>
+      <div class="t-joy" id="t-joy"><i id="t-joy-knob"></i></div>
+      <div class="t-btns">
+        <button type="button" class="t-btn t-small" id="t-inspect">检视</button>
+        <button type="button" class="t-btn t-small" id="t-reload">换弹</button>
+        <button type="button" class="t-btn t-small" id="t-swap">换枪</button>
+        <button type="button" class="t-btn t-small" id="t-jump">跳</button>
+        <button type="button" class="t-btn t-mid" id="t-scope">瞄准</button>
+        <button type="button" class="t-btn t-fire" id="t-fire">开火</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

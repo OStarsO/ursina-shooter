@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>星射击 · 训练场选址</title>
+  <link rel="stylesheet" href="./css/maps.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./lib/three.module.js",
+        "three/addons/": "./lib/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <canvas id="stage" aria-label="3D 地图预览（可拖动旋转）"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="bar">
+    <div class="brand">
+      <span class="mark">★</span>
+      <div class="bt">
+        <b>星射击</b>
+        <i>STAR SHOOTING · 训练场选址</i>
+      </div>
+    </div>
+    <div class="bar-mid">
+      <span>免费商用 3D 地图候选</span><b id="count">11</b><span>张</span>
+      <span class="sep">/</span>
+      <span>当前选择</span><b id="pick-name" class="pick">未选择</b>
+    </div>
+    <a class="bar-link" href="./index.html">← 返回主界面</a>
+  </header>
+
+  <aside class="list" id="list" aria-label="地图候选列表"></aside>
+
+  <section class="info" id="info" aria-live="polite">
+    <div class="info-head">
+      <div class="idx" id="i-idx">01</div>
+      <div class="ih-t">
+        <h1 id="i-name">载入中…</h1>
+        <p class="en" id="i-en"></p>
+      </div>
+    </div>
+    <div class="chips" id="i-tags"></div>
+    <p class="desc" id="i-desc"></p>
+    <p class="fit"><span>适配建议</span><em id="i-fit"></em></p>
+    <dl class="stats">
+      <div><dt>三角面</dt><dd id="s-tris">—</dd></div>
+      <div><dt>文件大小</dt><dd id="s-size">—</dd></div>
+      <div><dt>网格节点</dt><dd id="s-nodes">—</dd></div>
+      <div><dt>材质 / 贴图</dt><dd id="s-mats">—</dd></div>
+      <div class="wide"><dt>包围盒 X × Y × Z（米 · 载入后实测）</dt><dd id="s-dims">—</dd></div>
+    </dl>
+    <div class="lic"><span class="badge">CC0 1.0</span><span>公共领域 · 可商用 · 可修改 · 免署名</span></div>
+    <div class="actions">
+      <button id="btn-reset" type="button" title="R">重置视角</button>
+      <button id="btn-rotate" type="button" title="空格">自动旋转：开</button>
+      <button id="btn-wire" type="button" title="W">线框</button>
+      <button id="btn-pick" type="button" class="primary">选这张作为训练场</button>
+    </div>
+    <a id="i-source" class="source" target="_blank" rel="noopener">素材来源 ↗</a>
+  </section>
+
+  <div class="hint"><b>左键拖动</b> 旋转 · <b>滚轮</b> 缩放 · <b>右键拖动</b> 平移 · <b>← →</b> 换一张</div>
+
+  <div class="loading" id="loading">
+    <div class="ld-name" id="ld-name">载入中…</div>
+    <div class="ld-bar"><i id="ld-fill"></i></div>
+    <div class="ld-pct" id="ld-pct">0%</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module" src="./js/maps.js"></script>
+</body>
+</html>

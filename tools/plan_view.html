@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>星射击 · 训练场平面图</title>
+<style>
+  @font-face { font-family: 'Rajdhani'; src: url('../fonts/Rajdhani-Bold.ttf') format('truetype'); font-weight: 700; }
+  @font-face { font-family: 'Rajdhani'; src: url('../fonts/Rajdhani-SemiBold.ttf') format('truetype'); font-weight: 600; }
+  @font-face { font-family: 'BarlowCondensed'; src: url('../fonts/BarlowCondensed-SemiBold.ttf') format('truetype'); font-weight: 600; }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: #e9eef4; }
+  body { background: radial-gradient(115% 115% at 50% 42%, #0d1622 0%, #070b11 62%, #030509 100%); }
+  body { font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; }
+  #plan { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .vignette { position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 100% at 50% 45%, transparent 55%, rgba(4, 7, 12, 0.55) 100%); }
+  .head { position: fixed; left: 34px; top: 26px; pointer-events: none; }
+  .head .kicker { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 0.32em; color: #e7a13c; }
+  .head h1 { margin: 4px 0 2px; font-size: 34px; font-weight: 700; letter-spacing: 0.14em; }
+  .head .sub { font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 0.24em; color: #8b9aab; }
+  .north { position: fixed; right: 38px; top: 30px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 0.1em; color: #e7a13c; pointer-events: none; }
+  .north i { display: block; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent;
+    border-bottom: 16px solid #e7a13c; }
+  .zone { position: fixed; transform: translate(-50%, -50%); pointer-events: none; text-align: center;
+    padding: 5px 12px 4px; background: rgba(6, 10, 15, 0.72); border: 1px solid rgba(231, 161, 60, 0.42);
+    border-radius: 3px; backdrop-filter: blur(4px); white-space: nowrap; }
+  .zone b { display: block; font-size: 15px; font-weight: 600; letter-spacing: 0.12em; color: #f2f6fb; }
+  .zone span { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 10.5px;
+    letter-spacing: 0.18em; color: #93a2b3; text-transform: uppercase; margin-top: 1px; }
+  .zone.blue { border-color: rgba(108, 160, 214, 0.5); }
+  .zone.blue span { color: #8fb2d9; }
+  .zone.mini { padding: 3px 8px 2px; background: rgba(6, 10, 15, 0.62); border-color: rgba(231, 161, 60, 0.32); }
+  .zone.mini b { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12.5px; letter-spacing: 0.1em; color: #f6c877; }
+  .zone.mini span { font-size: 9.5px; letter-spacing: 0.12em; }
+  .zone.spawn { border-color: rgba(110, 200, 255, 0.55); background: rgba(6, 14, 20, 0.74); }
+  .zone.spawn b { font-size: 12.5px; color: #9fd8ff; }
+  .zone.spawn span { color: #7fa6c4; }
+  .legend { position: fixed; left: 34px; bottom: 24px; pointer-events: none; font-size: 12px; color: #93a2b3; line-height: 1.9; letter-spacing: 0.06em; }
+  .legend b { color: #e9eef4; font-weight: 600; }
+  .legend .sep { color: #4a5a6b; margin: 0 8px; }
+  .scalebar { position: fixed; right: 38px; bottom: 26px; pointer-events: none; text-align: right;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: 0.16em; color: #93a2b3; }
+  .scalebar .bar { height: 3px; background: #e7a13c; margin-top: 6px; width: 120px; }
+</style>
+<script type="importmap">
+  {
+    "imports": {
+      "three": "../lib/three.module.js",
+      "three/addons/": "../lib/addons/"
+    }
+  }
+</script>
+</head>
+<body>
+<canvas id="plan"></canvas>
+<div class="vignette"></div>
+<header class="head">
+  <div class="kicker">STAR SHOOTING · TRAINING GROUND</div>
+  <h1>星射击 · 训练场平面图</h1>
+  <div class="sub">TOP-DOWN PLAN · 四区整合实景 · 北向朝上</div>
+</header>
+<div class="north"><i></i>N</div>
+<div id="labels"></div>
+<div class="legend" id="legend"></div>
+<div class="scalebar"><span id="scale-text">10 M</span><div class="bar" id="scale-bar"></div></div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { optimizeStatic } from '../js/glb_opt.js';
+
+const canvas = document.getElementById('plan');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.84;
+
+const scene = new THREE.Scene();
+scene.background = null;   // 透明底，露出页面深蓝渐变与暗角，不参与色调映射
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.72;
+pmrem.dispose();
+
+scene.add(new THREE.HemisphereLight(0xdde9ff, 0x2a2620, 0.36));
+const sun = new THREE.DirectionalLight(0xfff1de, 1.05);
+sun.position.set(34, 95, -26);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0x8fb4ff, 0.34);
+fill.position.set(-42, 66, 34);
+scene.add(fill);
+
+const layout = await (await fetch('../maps/training_layout.json')).json();
+const gltf = await new GLTFLoader().loadAsync('../maps/training_ground.glb');
+let root = gltf.scene;
+root.traverse((o) => {
+  if (o.isMesh && o.material) {
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) if (m.envMapIntensity !== undefined) m.envMapIntensity = 1.0;
+  }
+});
+let stats = null;
+try {
+  const opt = optimizeStatic(root);
+  root = opt.root;
+  stats = { before: opt.before, after: opt.after };
+} catch (err) { console.warn('[plan] optimize failed', err); }
+scene.add(root);
+
+// 地图范围（与 training_layout.json 的地面/区域一致，留 5 m 边）
+const b = { minX: -27, maxX: 69.6, minZ: -39.4, maxZ: 23.6 };
+const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
+const spanX = (b.maxX - b.minX) + 7, spanZ = (b.maxZ - b.minZ) + 7;
+const aspect = innerWidth / innerHeight;
+const halfH = Math.max(spanZ / 2, spanX / 2 / aspect);
+const halfW = halfH * aspect;
+const cam = new THREE.OrthographicCamera(-halfW, halfW, halfH, -halfH, 0.1, 420);
+cam.position.set(cx, 180, cz);
+cam.up.set(0, 0, -1);            // 屏幕上方 = 世界 -Z（北）
+cam.lookAt(cx, 0, cz);
+cam.updateProjectionMatrix();
+cam.updateMatrixWorld(true);
+renderer.render(scene, cam);
+
+const labelsEl = document.getElementById('labels');
+function project(x, y, z) {
+  const v = new THREE.Vector3(x, y, z).project(cam);
+  return [(v.x * 0.5 + 0.5) * innerWidth, (-v.y * 0.5 + 0.5) * innerHeight];
+}
+function addLabel(text, sub, x, z, y, cls, dx = 0, dy = 0) {
+  const el = document.createElement('div');
+  el.className = `zone ${cls || ''}`;
+  el.innerHTML = `<b>${text}</b>${sub ? `<span>${sub}</span>` : ''}`;
+  const [px, py] = project(x, y ?? 0, z);
+  el.style.left = `${(px + dx).toFixed(1)}px`;
+  el.style.top = `${(py + dy).toFixed(1)}px`;
+  labelsEl.appendChild(el);
+  return el;
+}
+for (const z of (layout.zones || [])) {
+  const [x0, z0, x1, z1] = z.rect;
+  let lx = (x0 + x1) / 2, lz = (z0 + z1) / 2;
+  let y = 0.4;
+  if (z.id === 'hilltown') { lx = 0; lz = 12.6; y = 3.6; }          // 避开山城屋顶，压在广场南侧
+  if (z.id === 'concourse') { lx = 0.2; lz = -20.6; y = 0.3; }       // 广场北半空地
+  if (z.id === 'hangar') { lx = -18.6; lz = -19.6; y = 0.4; }
+  if (z.id === 'range') { lx = 43; lz = -12.6; y = 0.4; }
+  if (z.id === 'lasertag') { lx = 0; lz = -34.4; y = 0.6; }
+  if (z.id === 'courtyard') { lx = 0; lz = 19.6; y = 0.5; }
+  addLabel(z.name, z.en, lx, lz, y, (z.id === 'lasertag' || z.id === 'courtyard') ? 'blue' : '');
+}
+// 出生点
+if (layout.spawn) addLabel('出生点', 'SPAWN', layout.spawn.x + 3.2, layout.spawn.z + 2.6, 0.3, 'spawn');
+// 钢靶距离标
+if (layout.targets && layout.targets.dists) {
+  for (const d of layout.targets.dists) {
+    addLabel(d.label, 'STEEL TARGET', d.x, -22.4, 0.3, 'mini');
+  }
+}
+// 人形靶数量（山城广场）
+const figCount = (layout.figures || []).length;
+const tCount = (layout.targets && layout.targets.dists ? layout.targets.dists.length * (layout.targets.lanes || []).length : 0);
+document.getElementById('legend').innerHTML =
+  `<b>4 个训练区</b>（集结广场 / 激光对战馆 / 机甲机库 / 实弹靶场）<span class="sep">|</span><b>${tCount} 个钢靶</b>（10 / 25 / 50 m × 4 道）<br>` +
+  `山城广场 <b>${figCount} 个人形靶</b> · <b>${(layout.colliders || []).length} 个碰撞体</b> · 5 件可切换武器`;
+// 比例尺：10 m
+const [sx0] = project(cx - 5, 0, cz);
+const [sx1] = project(cx + 5, 0, cz);
+const bar = document.getElementById('scale-bar');
+bar.style.width = `${Math.abs(sx1 - sx0).toFixed(1)}px`;
+
+window.__plan = { stats, zones: (layout.zones || []).length, labels: labelsEl.children.length, halfW, halfH };
+window.__planReady = true;
+</script>
+</body>
+</html>
